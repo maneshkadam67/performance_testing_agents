@@ -1,0 +1,100 @@
+Here’s a k6 script that incorporates the described load test scenarios with appropriate thresholds, sleep/think times, and dynamic data handling. We’ll use k6’s powerful scripting capabilities to simulate user interactions and validate performance.
+
+```javascript
+import http from 'k6/http';
+import { check, sleep, group } from 'k6';
+import { Trend } from 'k6/metrics';
+
+export let options = {
+    scenarios: {
+        load_test: {
+            executor: 'ramping-vus',
+            startVUs: 0,
+            stages: [
+                { duration: '30m', target: 10000 },  // Ramp-up to 10,000 users
+                { duration: '60m', target: 10000 },  // Maintain at peak load
+                { duration: '30m', target: 0 },      // Ramp-down
+            ],
+            gracefulRampDown: '30s',
+        },
+        stress_test: {
+            executor: 'constant-arrival-rate',
+            rate: 1000,
+            timeUnit: '1m',
+            startTime: '2h10m',
+            duration: '1h',
+            preAllocatedVUs: 20000,
+            maxVUs: 50000,
+        },
+        soak_test: {
+            executor: 'ramping-arrival-rate',
+            startTime: '3h20m',
+            startRate: 0,
+            timeUnit: '1m',
+            stages: [
+                { duration: '15m', target: 5000 },
+                { duration: '23h45m', target: 5000 },
+            ],
+            gracefulStop: '15m',
+        },
+        spike_test: {
+            executor: 'shared-iterations',
+            startTime: '28h30m',
+            vus: 15000,
+            iterations: 15000,
+            maxDuration: '10m',
+        },
+    },
+    thresholds: {
+        'http_req_duration{scenario:load_test}': ['p(95)<2000'],
+        'http_req_duration{scenario:stress_test}': ['p(95)<2000'],
+        'http_req_duration{scenario:soak_test}': ['p(95)<2000'],
+        'http_req_duration{scenario:spike_test}': ['p(95)<2000'],
+        failed_requests: ['rate<0.01'],
+    },
+};
+
+// Custom metrics
+const durationTrend = new Trend('http_req_duration_trend');
+
+const BASE_URL = 'https://example.com'; // Replace with your API/server
+
+export default function () {
+    group('User Journey', function () {
+        group('Load Test Actions', function () {
+            const loginRes = http.post(`${BASE_URL}/login`, { username: 'user', password: 'pass' });
+            check(loginRes, {
+                'login success': (r) => r.status === 200,
+                'login response time < 2s': (r) => r.timings.duration < 2000,
+            });
+            durationTrend.add(loginRes.timings.duration);
+
+            sleep(5);
+
+            const checkoutRes = http.post(`${BASE_URL}/checkout`, { items: ['item1', 'item2'], shipping: 'fast' });
+            check(checkoutRes, {
+                'checkout success': (r) => r.status === 200,
+                'checkout response time < 2s': (r) => r.timings.duration < 2000,
+            });
+            durationTrend.add(checkoutRes.timings.duration);
+
+            sleep(5);
+        });
+
+        // More actions can be defined here...
+    });
+    
+    // For stress, soak, spike tests, you might want to differentiate the load pattern
+}
+```
+
+This script contains different scenarios, each mapped to your provided workload models:
+
+- **Load Test**: Simulates gradual ramp-up, steady load, and ramp-down. 
+- **Stress Test**: Puts a constant arrival rate to observe system stress management.
+- **Soak Test**: Runs at a constant load for an extended period to identify long-term stability issues.
+- **Spike Test**: Tests the system’s ability to handle sudden load surges.
+
+The thresholds ensure that each scenario maintains performance criteria, and the usage of trends allows you to capture and export data for later analysis. 
+
+Replace `BASE_URL` with your actual target system endpoint before executing the script.

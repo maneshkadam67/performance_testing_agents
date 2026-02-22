@@ -1,0 +1,54 @@
+### Load Test Model
+
+**Objective:** 
+To validate the system's ability to handle the expected concurrent user load efficiently with acceptable response times.
+
+- **Users:** 10,000 concurrent users
+- **Ramp-up:** Gradual increase of users over 30 minutes to simulate peak load conditions.
+- **Duration:** 2 hours, to cover normal operation cycles and observe system behavior during sustained high load.
+- **Think Time:** 5 seconds between consecutive actions for each user to simulate real-world use.
+- **Pass/Fail Criteria:**
+  - Login and Checkout response time must not exceed 2 seconds for 95% of transactions.
+  - System should maintain stability without failures or significant degradation in performance.
+
+### Stress Test Model
+
+**Objective:** 
+To determine the system's breaking point and how the system behaves beyond maximum expected load.
+
+- **Users:** Start with 10,000 users and increase until system failure or unacceptable performance degradation.
+- **Ramp-up:** Increase users by 1,000 every 10 minutes until system shows critical performance issues.
+- **Duration:** Until the system becomes unstable or fails.
+- **Think Time:** 3 seconds, simulating impatient users.
+- **Pass/Fail Criteria:**
+  - Define maximum user capacity before hitting unacceptable performance levels.
+  - System behavior such as errors or response times >2 seconds under stress must be documented for analysis.
+
+### Soak Test Model
+
+**Objective:**
+To assess the system's stability and resource utilization under continuous load over an extended period.
+
+- **Users:** 5,000 concurrent users (half of peak load for a prolonged test).
+- **Ramp-up:** Gradual increase over 15 minutes.
+- **Duration:** 24 hours, to simulate prolonged use and identify potential memory leaks or resource depletion.
+- **Think Time:** 8 seconds, representing more realistic user interaction over long periods.
+- **Pass/Fail Criteria:**
+  - Response time requirements are maintained throughout the test.
+  - No critical failures or high error rates.
+  - Resource utilization must not degrade significantly over time, indicating stability.
+
+### Spike Test Model
+
+**Objective:**
+To evaluate system performance and behavior under sudden, extreme increases in load.
+
+- **Users:** 10,000 users quickly increasing to 15,000 to simulate unexpected spike.
+- **Ramp-up:** Instantaneous increase from 10,000 to 15,000 users.
+- **Duration:** Short 10-minute spike to observe how the system handles sudden load.
+- **Think Time:** 2 seconds, simulating a user surge scenario.
+- **Pass/Fail Criteria:**
+  - System must not crash; response times should temporarily degrade but recover quickly.
+  - Key transactions must remain secure; critical errors should be minimal.
+
+Each model corresponds to specific SLA considerations and environmental setups to ensure the system can handle various real-world scenarios effectively.

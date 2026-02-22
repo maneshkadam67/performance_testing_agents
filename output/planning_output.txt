@@ -1,0 +1,38 @@
+**Performance SLAs:**
+
+1. **Response Time:**
+   - Login: Must respond within 2 seconds.
+   - Checkout: Must respond within 2 seconds.
+
+2. **TPS (Transactions Per Second):**
+   - Not explicitly specified, but implied to support concurrency (e.g., during checkout process).
+
+**Peak User Load Assumptions:**
+
+- 10,000 concurrent users during peak sale.
+
+**Critical Transactions:**
+
+1. Login
+2. Checkout
+
+**Data Volume Considerations:**
+
+- High transaction volume during peak sale events likely impacting data read/write operations, inventory checks, and payment processing.
+- Potential need for scaled database resources or optimized data access patterns to handle increased concurrent operations.
+
+**Risk Areas:**
+
+1. System scalability to handle 10,000 concurrent users without degrading performance.
+2. Network bandwidth and server capacity to support increased load during peak sales.
+3. Possible database bottlenecks, especially during inventory update operations and transactional data storage.
+4. Ensuring checkout process manages payment transactions securely and efficiently under load.
+
+**Environment Requirements:**
+
+1. Load balancers to distribute traffic evenly across servers.
+2. Sufficient server instances and redundant infrastructure to handle peak load efficiently.
+3. Scalable database solutions (e.g., replication, clustering) to manage concurrent data operations.
+4. Monitoring and alerting systems to track performance metrics and address issues proactively.
+5. Adequate bandwidth on network paths between client, application server, and database server to avoid bottlenecks.
+6. Testing environment that can simulate the 10,000 user concurrent load to ensure reliability before going live.

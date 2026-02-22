@@ -1,0 +1,5 @@
+
+    The system is an e-commerce platform.
+    Expected 10,000 concurrent users during peak sale.
+    Login and Checkout must respond within 2 seconds.
+    
